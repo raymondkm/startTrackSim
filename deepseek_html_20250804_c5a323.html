@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中国古代天星运行系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'SimSun', '宋体', serif;
+            background: linear-gradient(135deg, #0b0f2e 0%, #1a1f4b 100%);
+            color: #e6d9b4;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.05) 0%, transparent 2%),
+                radial-gradient(circle at 80% 30%, rgba(255, 255, 255, 0.03) 0%, transparent 2%),
+                radial-gradient(circle at 40% 70%, rgba(255, 255, 255, 0.04) 0%, transparent 2%);
+            z-index: -1;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(230, 217, 180, 0.3);
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            letter-spacing: 8px;
+            text-shadow: 0 0 10px rgba(230, 217, 180, 0.7);
+            margin-bottom: 10px;
+            color: #f8f3e0;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+        
+        .content-wrapper {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .main-content {
+            flex: 1;
+            min-width: 600px;
+        }
+        
+        .sky-container {
+            background: rgba(10, 15, 40, 0.6);
+            border: 2px solid #5d4a2a;
+            border-radius: 8px;
+            box-shadow: 0 0 30px rgba(93, 74, 42, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #sky-canvas {
+            display: block;
+            width: 100%;
+            height: 600px;
+            background: linear-gradient(to bottom, #050716 0%, #0f1a3a 100%);
+        }
+        
+        .info-panel {
+            flex: 0 0 300px;
+            background: rgba(30, 25, 60, 0.7);
+            border: 1px solid #7d6b40;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 0 20px rgba(93, 74, 42, 0.4);
+            backdrop-filter: blur(5px);
+        }
+        
+        .panel-title {
+            font-size: 1.5rem;
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #7d6b40;
+            color: #f8eeb8;
+        }
+        
+        .time-controls {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            gap: 10px;
+        }
+        
+        .btn {
+            background: linear-gradient(to bottom, #5d4a2a 0%, #3e311f 100%);
+            color: #f8eeb8;
+            border: 1px solid #7d6b40;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.3s;
+            flex: 1;
+        }
+        
+        .btn:hover {
+            background: linear-gradient(to bottom, #7d6b40 0%, #5d4a2a 100%);
+            box-shadow: 0 0 8px rgba(230, 217, 180, 0.5);
+        }
+        
+        .time-display {
+            text-align: center;
+            font-size: 1.5rem;
+            margin: 15px 0;
+            color: #f8eeb8;
+            text-shadow: 0 0 5px rgba(230, 217, 180, 0.7);
+        }
+        
+        .constellation-info {
+            margin-top: 20px;
+        }
+        
+        .constellation-title {
+            font-size: 1.3rem;
+            color: #f8eeb8;
+            margin-bottom: 10px;
+        }
+        
+        .constellation-desc {
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+        
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+        
+        .legend-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            font-size: 0.9rem;
+            opacity: 0.7;
+            border-top: 1px solid rgba(230, 217, 180, 0.3);
+        }
+        
+        @media (max-width: 960px) {
+            .content-wrapper {
+                flex-direction: column;
+            }
+            
+            .main-content, .info-panel {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>中国古代天星运行系统</h1>
+            <div class="subtitle">观天之道，执天之行 - 三垣二十八宿天体运行模拟</div>
+        </header>
+        
+        <div class="content-wrapper">
+            <div class="main-content">
+                <div class="sky-container">
+                    <canvas id="sky-canvas"></canvas>
+                </div>
+                
+                <div class="time-controls">
+                    <button class="btn" id="pause-btn">暂停</button>
+                    <button class="btn" id="reset-btn">重置</button>
+                    <button class="btn" id="real-time-btn">实时</button>
+                    <button class="btn" id="speed-up-btn">加速</button>
+                    <button class="btn" id="speed-down-btn">减速</button>
+                </div>
+                
+                <div class="time-display" id="time-display">农历：甲辰年 七月初一 酉时</div>
+            </div>
+            
+            <div class="info-panel">
+                <h2 class="panel-title">星宿信息</h2>
+                <div class="constellation-info">
+                    <h3 class="constellation-title" id="constellation-name">紫微垣</h3>
+                    <p class="constellation-desc" id="constellation-desc">
+                        紫微垣，三垣之一，象征天帝居住的紫宫。位于北天中央，包含北极星等重要星官，是中国古代天文学中最重要的星区之一。
+                    </p>
+                </div>
+                
+                <h3 class="panel-title" style="margin-top: 25px;">图例说明</h3>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #FFD700;"></div>
+                        <span>太阳</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #C0C0C0;"></div>
+                        <span>月亮</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #FF6B6B;"></div>
+                        <span>火星</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #4ECDC4;"></div>
+                        <span>水星</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #FFA07A;"></div>
+                        <span>金星</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #98FB98;"></div>
+                        <span>木星</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #B19CD9;"></div>
+                        <span>土星</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #5d4a2a;"></div>
+                        <span>二十八宿</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>中国古代天文学智慧 | 三垣二十八宿天体运行模拟系统 | 设计理念源自《周髀算经》与《甘石星经》</p>
+				<h6>Developed by Raymond Chu</h6>
+        </footer>
+    </div>
+
+    <script>
+        // 获取Canvas元素和上下文
+        const canvas = document.getElementById('sky-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        // 设置Canvas尺寸
+        function resizeCanvas() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+        }
+        
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        
+        // 天体数据
+        const celestialBodies = [
+            { name: "太阳", color: "#FFD700", radius: 15, speed: 0.01, angle: Math.random() * Math.PI * 2 },
+            { name: "月亮", color: "#C0C0C0", radius: 8, speed: 0.03, angle: Math.random() * Math.PI * 2 },
+            { name: "水星", color: "#4ECDC4", radius: 5, speed: 0.05, angle: Math.random() * Math.PI * 2 },
+            { name: "金星", color: "#FFA07A", radius: 7, speed: 0.02, angle: Math.random() * Math.PI * 2 },
+            { name: "火星", color: "#FF6B6B", radius: 6, speed: 0.015, angle: Math.random() * Math.PI * 2 },
+            { name: "木星", color: "#98FB98", radius: 12, speed: 0.008, angle: Math.random() * Math.PI * 2 },
+            { name: "土星", color: "#B19CD9", radius: 11, speed: 0.006, angle: Math.random() * Math.PI * 2 }
+        ];
+        
+        // 三垣数据
+        const threeEnclosures = [
+            { name: "紫微垣", x: canvas.width * 0.3, y: canvas.height * 0.4, radius: 80, stars: 15 },
+            { name: "太微垣", x: canvas.width * 0.6, y: canvas.height * 0.3, radius: 70, stars: 12 },
+            { name: "天市垣", x: canvas.width * 0.5, y: canvas.height * 0.7, radius: 90, stars: 18 }
+        ];
+        
+        // 二十八宿数据（简化版）
+        const twentyEightMansions = [];
+        const mansionNames = ["角", "亢", "氐", "房", "心", "尾", "箕", "斗", "牛", "女", "虚", "危", "室", "壁", 
+                             "奎", "娄", "胃", "昴", "毕", "觜", "参", "井", "鬼", "柳", "星", "张", "翼", "轸"];
+        
+        // 初始化二十八宿位置（形成一个椭圆）
+        for (let i = 0; i < 28; i++) {
+            const angle = (i / 28) * Math.PI * 2;
+            const x = canvas.width * 0.5 + Math.cos(angle) * canvas.width * 0.4;
+            const y = canvas.height * 0.5 + Math.sin(angle) * canvas.height * 0.3;
+            twentyEightMansions.push({ 
+                name: mansionNames[i], 
+                x: x, 
+                y: y,
+                angle: angle
+            });
+        }
+        
+        // 时间控制
+        let timeFactor = 1;
+        let isPaused = false;
+        let currentDate = new Date();
+        
+        // 农历计算（简化版）
+        function getLunarDate() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth() + 1;
+            const day = currentDate.getDate();
+            
+            // 干支纪年（简化）
+            const heavenlyStems = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
+            const earthlyBranches = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
+            const animals = ["鼠", "牛", "虎", "兔", "龙", "蛇", "马", "羊", "猴", "鸡", "狗", "猪"];
+            
+            const stemIndex = (year - 4) % 10;
+            const branchIndex = (year - 4) % 12;
+            const animal = animals[branchIndex];
+            
+            // 时辰
+            const hours = currentDate.getHours();
+            const twoHourPeriods = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
+            const periodIndex = Math.floor((hours + 1) / 2) % 12;
+            
+            return `${heavenlyStems[stemIndex]}${earthlyBranches[branchIndex]}年 ${animal}年 ${month}月${day}日 ${twoHourPeriods[periodIndex]}时`;
+        }
+        
+        // 绘制星空背景
+        function drawStars() {
+            // 绘制背景星空
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+            for (let i = 0; i < 300; i++) {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * canvas.height;
+                const radius = Math.random() * 1.5;
+                ctx.beginPath();
+                ctx.arc(x, y, radius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            // 绘制银河
+            ctx.beginPath();
+            ctx.moveTo(0, canvas.height * 0.3);
+            for (let i = 0; i < canvas.width; i += 10) {
+                const y = canvas.height * 0.3 + Math.sin(i * 0.02) * 40 + Math.random() * 10;
+                ctx.lineTo(i, y);
+            }
+            ctx.lineTo(canvas.width, canvas.height * 0.7);
+            ctx.lineTo(canvas.width, canvas.height);
+            ctx.lineTo(0, canvas.height);
+            ctx.closePath();
+            
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, 'rgba(70, 70, 150, 0.2)');
+            gradient.addColorStop(1, 'rgba(25, 25, 60, 0.1)');
+            ctx.fillStyle = gradient;
+            ctx.fill();
+        }
+        
+        // 绘制三垣
+        function drawThreeEnclosures() {
+            threeEnclosures.forEach(enclosure => {
+                // 绘制边界
+                ctx.strokeStyle = 'rgba(93, 74, 42, 0.8)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.arc(enclosure.x, enclosure.y, enclosure.radius, 0, Math.PI * 2);
+                ctx.stroke();
+                
+                // 绘制星官
+                ctx.fillStyle = '#e6d9b4';
+                for (let i = 0; i < enclosure.stars; i++) {
+                    const angle = (i / enclosure.stars) * Math.PI * 2;
+                    const distance = Math.random() * enclosure.radius * 0.8;
+                    const x = enclosure.x + Math.cos(angle) * distance;
+                    const y = enclosure.y + Math.sin(angle) * distance;
+                    const radius = 2 + Math.random() * 2;
+                    
+                    ctx.beginPath();
+                    ctx.arc(x, y, radius, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                
+                // 绘制名称
+                ctx.fillStyle = '#f8eeb8';
+                ctx.font = '18px SimSun, serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(enclosure.name, enclosure.x, enclosure.y - enclosure.radius - 10);
+            });
+        }
+        
+        // 绘制二十八宿
+        function drawTwentyEightMansions() {
+            ctx.strokeStyle = 'rgba(93, 74, 42, 0.4)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            
+            // 绘制连接线
+            for (let i = 0; i < twentyEightMansions.length; i++) {
+                const nextIndex = (i + 1) % twentyEightMansions.length;
+                ctx.moveTo(twentyEightMansions[i].x, twentyEightMansions[i].y);
+                ctx.lineTo(twentyEightMansions[nextIndex].x, twentyEightMansions[nextIndex].y);
+            }
+            ctx.stroke();
+            
+            // 绘制宿点
+            ctx.fillStyle = '#5d4a2a';
+            twentyEightMansions.forEach(mansion => {
+                ctx.beginPath();
+                ctx.arc(mansion.x, mansion.y, 6, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // 绘制名称
+                ctx.fillStyle = '#e6d9b4';
+                ctx.font = '16px SimSun, serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(mansion.name, mansion.x, mansion.y + 20);
+            });
+        }
+        
+        // 绘制天体
+        function drawCelestialBodies() {
+            celestialBodies.forEach(body => {
+                // 计算位置（椭圆轨道）
+                const orbitX = canvas.width * 0.5;
+                const orbitY = canvas.height * 0.5;
+                const orbitRadiusX = canvas.width * 0.35;
+                const orbitRadiusY = canvas.height * 0.25;
+                
+                const x = orbitX + Math.cos(body.angle) * orbitRadiusX;
+                const y = orbitY + Math.sin(body.angle) * orbitRadiusY;
+                
+                // 绘制轨道
+                ctx.strokeStyle = 'rgba(93, 74, 42, 0.2)';
+                ctx.beginPath();
+                ctx.ellipse(orbitX, orbitY, orbitRadiusX, orbitRadiusY, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                
+                // 绘制天体
+                const gradient = ctx.createRadialGradient(
+                    x, y, 0, 
+                    x, y, body.radius
+                );
+                gradient.addColorStop(0, 'white');
+                gradient.addColorStop(1, body.color);
+                
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(x, y, body.radius, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // 绘制光晕
+                ctx.fillStyle = body.color + '40';
+                ctx.beginPath();
+                ctx.arc(x, y, body.radius * 2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // 绘制天体名称
+                ctx.fillStyle = '#f8eeb8';
+                ctx.font = '14px SimSun, serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(body.name, x, y + body.radius + 20);
+                
+                // 更新角度（模拟运动）
+                if (!isPaused) {
+                    body.angle += body.speed * timeFactor * 0.01;
+                }
+            });
+        }
+        
+        // 绘制黄道
+        function drawEcliptic() {
+            ctx.strokeStyle = 'rgba(200, 170, 50, 0.3)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(
+                canvas.width * 0.5, 
+                canvas.height * 0.5, 
+                canvas.width * 0.35, 
+                canvas.height * 0.25, 
+                0, 
+                0, 
+                Math.PI * 2
+            );
+            ctx.stroke();
+            
+            // 绘制黄道文字
+            ctx.fillStyle = 'rgba(200, 170, 50, 0.7)';
+            ctx.font = '16px SimSun, serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('黄道', canvas.width * 0.5 + canvas.width * 0.35 + 20, canvas.height * 0.5);
+        }
+        
+        // 绘制天赤道
+        function drawCelestialEquator() {
+            ctx.strokeStyle = 'rgba(50, 150, 200, 0.3)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, canvas.height * 0.5);
+            ctx.lineTo(canvas.width, canvas.height * 0.5);
+            ctx.stroke();
+            
+            // 绘制天赤道文字
+            ctx.fillStyle = 'rgba(50, 150, 200, 0.7)';
+            ctx.font = '16px SimSun, serif';
+            ctx.textAlign = 'right';
+            ctx.fillText('天赤道', canvas.width - 20, canvas.height * 0.5 - 10);
+        }
+        
+        // 绘制北极星
+        function drawPolaris() {
+            const x = canvas.width * 0.5;
+            const y = canvas.height * 0.2;
+            
+            // 绘制北极星
+            const gradient = ctx.createRadialGradient(
+                x, y, 0, 
+                x, y, 8
+            );
+            gradient.addColorStop(0, 'white');
+            gradient.addColorStop(1, '#a8d8ea');
+            
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(x, y, 8, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // 绘制光晕
+            ctx.fillStyle = '#a8d8ea40';
+            ctx.beginPath();
+            ctx.arc(x, y, 16, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // 绘制名称
+            ctx.fillStyle = '#f8eeb8';
+            ctx.font = '16px SimSun, serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('北极星', x, y + 30);
+            
+            // 绘制北斗七星（简化）
+            const stars = [
+                { x: x - 30, y: y + 40 },
+                { x: x - 20, y: y + 25 },
+                { x: x - 10, y: y + 15 },
+                { x: x, y: y + 10 },
+                { x: x + 15, y: y + 15 },
+                { x: x + 25, y: y + 25 },
+                { x: x + 35, y: y + 40 }
+            ];
+            
+            ctx.strokeStyle = 'rgba(200, 200, 200, 0.6)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(stars[0].x, stars[0].y);
+            for (let i = 1; i < stars.length; i++) {
+                ctx.lineTo(stars[i].x, stars[i].y);
+            }
+            ctx.stroke();
+            
+            ctx.fillStyle = '#ffffff';
+            stars.forEach(star => {
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, 3, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            
+            // 绘制北斗七星文字
+            ctx.fillStyle = '#f8eeb8';
+            ctx.font = '14px SimSun, serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('北斗七星', x, y + 70);
+        }
+        
+        // 绘制所有元素
+        function draw() {
+            // 清除画布
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 绘制各个部分
+            drawStars();
+            drawEcliptic();
+            drawCelestialEquator();
+            drawTwentyEightMansions();
+            drawThreeEnclosures();
+            drawCelestialBodies();
+            drawPolaris();
+            
+            // 更新时间和显示
+            updateTime();
+            
+            // 循环
+            requestAnimationFrame(draw);
+        }
+        
+        // 更新时间
+        function updateTime() {
+            if (!isPaused) {
+                currentDate = new Date(currentDate.getTime() + 60000 * timeFactor);
+            }
+            
+            // 更新时间显示
+            document.getElementById('time-display').textContent = `农历：${getLunarDate()}`;
+        }
+        
+        // 事件监听
+        document.getElementById('pause-btn').addEventListener('click', () => {
+            isPaused = !isPaused;
+            document.getElementById('pause-btn').textContent = isPaused ? '继续' : '暂停';
+        });
+        
+        document.getElementById('reset-btn').addEventListener('click', () => {
+            currentDate = new Date();
+            celestialBodies.forEach(body => {
+                body.angle = Math.random() * Math.PI * 2;
+            });
+        });
+        
+        document.getElementById('real-time-btn').addEventListener('click', () => {
+            timeFactor = 1;
+        });
+        
+        document.getElementById('speed-up-btn').addEventListener('click', () => {
+            timeFactor *= 2;
+            if (timeFactor > 64) timeFactor = 64;
+        });
+        
+        document.getElementById('speed-down-btn').addEventListener('click', () => {
+            timeFactor /= 2;
+            if (timeFactor < 0.125) timeFactor = 0.125;
+        });
+        
+        // 添加星宿信息展示（简化）
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+            
+            // 检查是否在三垣内
+            for (const enclosure of threeEnclosures) {
+                const dx = mouseX - enclosure.x;
+                const dy = mouseY - enclosure.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                if (distance < enclosure.radius) {
+                    document.getElementById('constellation-name').textContent = enclosure.name;
+                    document.getElementById('constellation-desc').textContent = 
+                        `${enclosure.name}是三垣之一，象征${enclosure.name === '紫微垣' ? '天帝居住的紫宫' : enclosure.name === '太微垣' ? '朝廷' : '集市'}。包含众多星官，是中国古代天文学的重要部分。`;
+                    return;
+                }
+            }
+            
+            // 检查是否在二十八宿附近
+            for (const mansion of twentyEightMansions) {
+                const dx = mouseX - mansion.x;
+                const dy = mouseY - mansion.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                if (distance < 20) {
+                    document.getElementById('constellation-name').textContent = `${mansion.name}宿`;
+                    document.getElementById('constellation-desc').textContent = 
+                        `${mansion.name}宿是二十八宿之一，属于${mansion.name === '角' || mansion.name === '亢' || mansion.name === '氐' ? '东方苍龙' : 
+                        mansion.name === '房' || mansion.name === '心' || mansion.name === '尾' || mansion.name === '箕' ? '东方苍龙' :
+                        mansion.name === '斗' || mansion.name === '牛' || mansion.name === '女' ? '北方玄武' :
+                        mansion.name === '虚' || mansion.name === '危' || mansion.name === '室' || mansion.name === '壁' ? '北方玄武' :
+                        mansion.name === '奎' || mansion.name === '娄' || mansion.name === '胃' ? '西方白虎' :
+                        mansion.name === '昴' || mansion.name === '毕' || mansion.name === '觜' || mansion.name === '参' ? '西方白虎' :
+                        '南方朱雀'}七宿。在中国古代天文学中具有重要地位。`;
+                    return;
+                }
+            }
+        });
+        
+        // 开始绘制
+        draw();
+    </script>
+</body>
+</html>

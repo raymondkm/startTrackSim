@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中国古代天体模拟系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', 'SimHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0c0e27, #1a1b3c, #0c0e27);
+            color: #e0d6b9;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(white, rgba(255, 255, 255, 0.2) 2px, transparent 3px),
+                radial-gradient(white, rgba(255, 255, 255, 0.15) 1px, transparent 2px),
+                radial-gradient(white, rgba(255, 255, 255, 0.1) 2px, transparent 3px);
+            background-size: 550px 550px, 350px 350px, 250px 250px;
+            background-position: 0 0, 40px 60px, 130px 270px;
+            z-index: -1;
+            opacity: 0.3;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 1px solid rgba(224, 214, 185, 0.3);
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            color: #f8eeb8;
+            text-shadow: 0 0 10px rgba(248, 238, 184, 0.5);
+            letter-spacing: 5px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #c9b87d;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .main-content {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .celestial-display {
+            flex: 3;
+            background: rgba(15, 17, 43, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(224, 214, 185, 0.2);
+            position: relative;
+            overflow: hidden;
+            min-height: 600px;
+        }
+        
+        .display-title {
+            text-align: center;
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            color: #f8eeb8;
+            position: relative;
+        }
+        
+        .display-title::after {
+            content: '';
+            display: block;
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #c9b87d, transparent);
+            margin: 10px auto;
+        }
+        
+        .sky-container {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            background: rgba(8, 10, 31, 0.8);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(224, 214, 185, 0.1);
+        }
+        
+        .stars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.1) 1px, transparent 2px),
+                radial-gradient(circle at 60% 70%, rgba(255, 255, 255, 0.1) 1px, transparent 2px),
+                radial-gradient(circle at 40% 20%, rgba(255, 255, 255, 0.1) 1px, transparent 2px),
+                radial-gradient(circle at 80% 50%, rgba(255, 255, 255, 0.1) 1px, transparent 2px);
+            background-size: 200px 200px;
+        }
+        
+        .constellation {
+            position: absolute;
+            font-size: 0.9rem;
+            color: #b8a76c;
+            text-shadow: 0 0 5px rgba(184, 167, 108, 0.7);
+            transform-origin: center;
+            transition: all 0.3s;
+        }
+        
+        .constellation:hover {
+            color: #f8eeb8;
+            transform: scale(1.1);
+            cursor: pointer;
+        }
+        
+        .big-dipper {
+            position: absolute;
+            width: 200px;
+            height: 150px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(0deg);
+            transform-origin: center;
+            animation: rotateDipper 60s linear infinite;
+            animation-play-state: running;
+        }
+        
+        .star {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #f8eeb8;
+            border-radius: 50%;
+            box-shadow: 0 0 10px 2px rgba(248, 238, 184, 0.8);
+        }
+        
+        .star::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(248, 238, 184, 0.2);
+            transform: translate(-50%, -50%);
+            animation: pulse 2s infinite;
+        }
+        
+        .star-1 { top: 0; left: 0; }
+        .star-2 { top: 20px; left: 40px; }
+        .star-3 { top: 40px; left: 60px; }
+        .star-4 { top: 60px; left: 80px; }
+        .star-5 { top: 40px; left: 120px; }
+        .star-6 { top: 20px; left: 140px; }
+        .star-7 { top: 0; left: 160px; }
+        
+        .dipper-line {
+            position: absolute;
+            background: rgba(200, 180, 120, 0.5);
+            height: 3px;
+            transform-origin: left;
+        }
+        
+        .line-1 { top: 10px; left: 10px; width: 40px; transform: rotate(15deg); }
+        .line-2 { top: 30px; left: 45px; width: 25px; transform: rotate(40deg); }
+        .line-3 { top: 50px; left: 65px; width: 25px; transform: rotate(10deg); }
+        .line-4 { top: 70px; left: 85px; width: 40px; transform: rotate(-15deg); }
+        .line-5 { top: 50px; left: 125px; width: 25px; transform: rotate(-40deg); }
+        .line-6 { top: 30px; left: 145px; width: 25px; transform: rotate(-10deg); }
+        
+        .sun {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            background: radial-gradient(circle, #ffd700, #ff8c00);
+            border-radius: 50%;
+            top: 100px;
+            left: 150px;
+            box-shadow: 0 0 30px 10px rgba(255, 140, 0, 0.6);
+            animation: orbitSun 40s linear infinite;
+            animation-play-state: running;
+        }
+        
+        .moon {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: radial-gradient(circle, #e0e0e0, #a0a0a0);
+            border-radius: 50%;
+            top: 300px;
+            left: 400px;
+            box-shadow: 0 0 20px 5px rgba(224, 224, 224, 0.5);
+            animation: orbitMoon 30s linear infinite;
+            animation-play-state: running;
+        }
+        
+        .planet {
+            position: absolute;
+            border-radius: 50%;
+            box-shadow: 0 0 10px 2px rgba(255, 255, 255, 0.3);
+        }
+        
+        .mercury { 
+            width: 12px; 
+            height: 12px; 
+            background: linear-gradient(145deg, #a9a9a9, #7a7a7a); 
+            top: 200px; 
+            left: 300px;
+            animation: orbitMercury 20s linear infinite;
+            animation-play-state: running;
+        }
+        
+        .venus { 
+            width: 18px; 
+            height: 18px; 
+            background: linear-gradient(145deg, #e39e54, #b87d45); 
+            top: 250px; 
+            left: 100px;
+            animation: orbitVenus 35s linear infinite;
+            animation-play-state: running;
+        }
+        
+        .mars { 
+            width: 16px; 
+            height: 16px; 
+            background: linear-gradient(145deg, #ff6b6b, #cc5555); 
+            top: 400px; 
+            left: 250px;
+            animation: orbitMars 50s linear infinite;
+            animation-play-state: running;
+        }
+        
+        .jupiter { 
+            width: 35px; 
+            height: 35px; 
+            background: linear-gradient(145deg, #d8ca9d, #b8a76c); 
+            top: 150px; 
+            left: 500px;
+            animation: orbitJupiter 70s linear infinite;
+            animation-play-state: running;
+        }
+        
+        .saturn { 
+            width: 30px; 
+            height: 30px; 
+            background: linear-gradient(145deg, #e3d9c6, #c9b87d); 
+            top: 350px; 
+            left: 550px;
+            animation: orbitSaturn 90s linear infinite;
+            animation-play-state: running;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .saturn-ring {
+            position: absolute;
+            width: 50px;
+            height: 10px;
+            background: linear-gradient(90deg, transparent, rgba(227, 217, 198, 0.7), transparent);
+            border-radius: 50%;
+            transform: rotate(-20deg);
+        }
+        
+        .controls-panel {
+            flex: 1;
+            background: rgba(15, 17, 43, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(224, 214, 185, 0.2);
+        }
+        
+        .control-group {
+            margin-bottom: 25px;
+        }
+        
+        .control-title {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: #f8eeb8;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .control-title i {
+            color: #c9b87d;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            background: linear-gradient(to bottom, #3a3c6e, #25274d);
+            color: #e0d6b9;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn:hover {
+            background: linear-gradient(to bottom, #4a4c8e, #35375d);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+        
+        .btn.active {
+            background: linear-gradient(to bottom, #c9b87d, #b8a76c);
+            color: #0c0e27;
+        }
+        
+        .slider-container {
+            margin-top: 15px;
+        }
+        
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .slider {
+            width: 100%;
+            height: 10px;
+            -webkit-appearance: none;
+            background: linear-gradient(90deg, #3a3c6e, #c9b87d);
+            border-radius: 5px;
+            outline: none;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #f8eeb8;
+            cursor: pointer;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+        }
+        
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .legend-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+        }
+        
+        .sun-legend { background: linear-gradient(145deg, #ffd700, #ff8c00); }
+        .moon-legend { background: linear-gradient(145deg, #e0e0e0, #a0a0a0); }
+        .mercury-legend { background: linear-gradient(145deg, #a9a9a9, #7a7a7a); }
+        .venus-legend { background: linear-gradient(145deg, #e39e54, #b87d45); }
+        .mars-legend { background: linear-gradient(145deg, #ff6b6b, #cc5555); }
+        .jupiter-legend { background: linear-gradient(145deg, #d8ca9d, #b8a76c); }
+        .saturn-legend { background: linear-gradient(145deg, #e3d9c6, #c9b87d); }
+        
+        /* 浑仪模型增强 */
+        .instrument {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px;
+            z-index: 10;
+        }
+        
+        .armillary-sphere {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            transform-style: preserve-3d;
+            transform: rotateX(70deg) rotateZ(30deg);
+            animation: rotateArmillary 60s linear infinite;
+            animation-play-state: running;
+        }
+        
+        .ring {
+            position: absolute;
+            border: 2px solid rgba(200, 180, 120, 0.7);
+            border-radius: 50%;
+            transform-style: preserve-3d;
+            box-shadow: 0 0 8px rgba(200, 180, 120, 0.5);
+        }
+        
+        .equator-ring {
+            width: 180px;
+            height: 180px;
+            border-color: #ff8c00;
+            animation: rotateRingX 40s linear infinite;
+        }
+        
+        .meridian-ring {
+            width: 180px;
+            height: 180px;
+            border-color: #4a6fa5;
+            transform: rotateY(90deg);
+            animation: rotateRingY 50s linear infinite;
+        }
+        
+        .ecliptic-ring {
+            width: 140px;
+            height: 140px;
+            border-color: #c9b87d;
+            transform: rotateX(23.5deg);
+            animation: rotateRingZ 45s linear infinite;
+        }
+        
+        .earth {
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(145deg, #4a6fa5, #2a4a7a);
+            border-radius: 50%;
+            position: absolute;
+            z-index: 2;
+            box-shadow: 0 0 10px rgba(74, 111, 165, 0.7);
+        }
+        
+        .stand {
+            position: absolute;
+            bottom: -30px;
+            width: 10px;
+            height: 40px;
+            background: linear-gradient(to right, #8a7f68, #c9b87d);
+            transform: translateX(-50%);
+            border-radius: 3px;
+        }
+        
+        .stand::before, .stand::after {
+            content: '';
+            position: absolute;
+            width: 40px;
+            height: 10px;
+            background: linear-gradient(to right, #8a7f68, #c9b87d);
+            bottom: -10px;
+            border-radius: 2px;
+        }
+        
+        .stand::before {
+            left: -25px;
+            transform: rotate(20deg);
+        }
+        
+        .stand::after {
+            right: -25px;
+            transform: rotate(-20deg);
+        }
+        
+        .info-panel {
+            background: rgba(15, 17, 43, 0.9);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(224, 214, 185, 0.2);
+        }
+        
+        .info-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: #f8eeb8;
+            text-align: center;
+        }
+        
+        .info-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        
+        .info-card {
+            background: rgba(25, 28, 60, 0.7);
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 4px solid #c9b87d;
+        }
+        
+        .card-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #f8eeb8;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-content {
+            line-height: 1.6;
+            color: #d0c6a5;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            margin-top: 40px;
+            border-top: 1px solid rgba(224, 214, 185, 0.3);
+            color: #b8a76c;
+            font-size: 0.9rem;
+        }
+        
+        @keyframes rotateDipper {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 0.7; }
+            50% { transform: translate(-50%, -50%) scale(1.3); opacity: 0.3; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 0.7; }
+        }
+        
+        @keyframes orbitSun {
+            0% { transform: rotate(0deg) translateX(180px) rotate(0deg); }
+            100% { transform: rotate(360deg) translateX(180px) rotate(-360deg); }
+        }
+        
+        @keyframes orbitMoon {
+            0% { transform: rotate(0deg) translateX(120px) rotate(0deg); }
+            100% { transform: rotate(360deg) translateX(120px) rotate(-360deg); }
+        }
+        
+        @keyframes orbitMercury {
+            0% { transform: rotate(0deg) translateX(100px) rotate(0deg); }
+            100% { transform: rotate(360deg) translateX(100px) rotate(-360deg); }
+        }
+        
+        @keyframes orbitVenus {
+            0% { transform: rotate(0deg) translateX(150px) rotate(0deg); }
+            100% { transform: rotate(360deg) translateX(150px) rotate(-360deg); }
+        }
+        
+        @keyframes orbitMars {
+            0% { transform: rotate(0deg) translateX(200px) rotate(0deg); }
+            100% { transform: rotate(360deg) translateX(200px) rotate(-360deg); }
+        }
+        
+        @keyframes orbitJupiter {
+            0% { transform: rotate(0deg) translateX(250px) rotate(0deg); }
+            100% { transform: rotate(360deg) translateX(250px) rotate(-360deg); }
+        }
+        
+        @keyframes orbitSaturn {
+            0% { transform: rotate(0deg) translateX(300px) rotate(0deg); }
+            100% { transform: rotate(360deg) translateX(300px) rotate(-360deg); }
+        }
+        
+        /* 浑仪旋转动画 */
+        @keyframes rotateArmillary {
+            from { transform: rotateX(70deg) rotateZ(0deg); }
+            to { transform: rotateX(70deg) rotateZ(360deg); }
+        }
+        
+        @keyframes rotateRingX {
+            from { transform: rotateX(0deg); }
+            to { transform: rotateX(360deg); }
+        }
+        
+        @keyframes rotateRingY {
+            from { transform: rotateY(0deg); }
+            to { transform: rotateY(360deg); }
+        }
+        
+        @keyframes rotateRingZ {
+            from { transform: rotateX(23.5deg) rotateZ(0deg); }
+            to { transform: rotateX(23.5deg) rotateZ(360deg); }
+        }
+        
+        @media (max-width: 900px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .instrument {
+                transform: scale(0.8);
+                right: 10px;
+                bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-star-and-crescent"></i> 中国古代天体模拟系统</h1>
+            <p class="subtitle">本系统基于中国古代天文学理论，展示二十八宿、北斗七星及日月五星（金木水火土）的运行规律，再现古代天文学家观测天象的智慧。</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="celestial-display">
+                <h2 class="display-title">天象模拟图</h2>
+                <div class="sky-container">
+                    <div class="stars"></div>
+                    
+                    <!-- 二十八宿 -->
+                    <div class="constellation" style="top: 50px; left: 100px;">角</div>
+                    <div class="constellation" style="top: 70px; left: 150px;">亢</div>
+                    <div class="constellation" style="top: 90px; left: 200px;">氐</div>
+                    <div class="constellation" style="top: 120px; left: 240px;">房</div>
+                    <div class="constellation" style="top: 80px; left: 300px;">心</div>
+                    <div class="constellation" style="top: 120px; left: 350px;">尾</div>
+                    <div class="constellation" style="top: 150px; left: 400px;">箕</div>
+                    
+                    <div class="constellation" style="top: 200px; left: 100px;">斗</div>
+                    <div class="constellation" style="top: 230px; left: 150px;">牛</div>
+                    <div class="constellation" style="top: 260px; left: 200px;">女</div>
+                    <div class="constellation" style="top: 300px; left: 240px;">虚</div>
+                    <div class="constellation" style="top: 340px; left: 280px;">危</div>
+                    <div class="constellation" style="top: 380px; left: 320px;">室</div>
+                    <div class="constellation" style="top: 420px; left: 360px;">壁</div>
+                    
+                    <div class="constellation" style="top: 200px; left: 500px;">奎</div>
+                    <div class="constellation" style="top: 230px; left: 550px;">娄</div>
+                    <div class="constellation" style="top: 260px; left: 600px;">胃</div>
+                    <div class="constellation" style="top: 300px; left: 640px;">昴</div>
+                    <div class="constellation" style="top: 340px; left: 680px;">毕</div>
+                    <div class="constellation" style="top: 380px; left: 720px;">觜</div>
+                    <div class="constellation" style="top: 420px; left: 760px;">参</div>
+                    
+                    <div class="constellation" style="top: 100px; left: 600px;">井</div>
+                    <div class="constellation" style="top: 70px; left: 650px;">鬼</div>
+                    <div class="constellation" style="top: 50px; left: 700px;">柳</div>
+                    <div class="constellation" style="top: 30px; left: 750px;">星</div>
+                    <div class="constellation" style="top: 50px; left: 800px;">张</div>
+                    <div class="constellation" style="top: 80px; left: 850px;">翼</div>
+                    <div class="constellation" style="top: 110px; left: 900px;">轸</div>
+                    
+                    <!-- 北斗七星 -->
+                    <div class="big-dipper">
+                        <div class="star star-1"></div>
+                        <div class="star star-2"></div>
+                        <div class="star star-3"></div>
+                        <div class="star star-4"></div>
+                        <div class="star star-5"></div>
+                        <div class="star star-6"></div>
+                        <div class="star star-7"></div>
+                        
+                        <div class="dipper-line line-1"></div>
+                        <div class="dipper-line line-2"></div>
+                        <div class="dipper-line line-3"></div>
+                        <div class="dipper-line line-4"></div>
+                        <div class="dipper-line line-5"></div>
+                        <div class="dipper-line line-6"></div>
+                    </div>
+                    
+                    <!-- 天体 -->
+                    <div class="sun"></div>
+                    <div class="moon"></div>
+                    <div class="planet mercury"></div>
+                    <div class="planet venus"></div>
+                    <div class="planet mars"></div>
+                    <div class="planet jupiter"></div>
+                    <div class="planet saturn">
+                        <div class="saturn-ring"></div>
+                    </div>
+                    
+                    <!-- 浑仪模型 -->
+                    <div class="instrument">
+                        <div class="armillary-sphere">
+                            <div class="ring equator-ring"></div>
+                            <div class="ring meridian-ring"></div>
+                            <div class="ring ecliptic-ring"></div>
+                            <div class="earth"></div>
+                        </div>
+                        <div class="stand"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="controls-panel">
+                <div class="control-group">
+                    <h3 class="control-title"><i class="fas fa-cogs"></i> 模拟控制</h3>
+                    <div class="btn-group">
+                        <button class="btn active" id="playBtn"><i class="fas fa-play"></i> 运行</button>
+                        <button class="btn" id="pauseBtn"><i class="fas fa-pause"></i> 暂停</button>
+                        <button class="btn" id="resetBtn"><i class="fas fa-redo"></i> 重置</button>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <h3 class="control-title"><i class="fas fa-tachometer-alt"></i> 速度控制</h3>
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span>慢</span>
+                            <span>模拟速度</span>
+                            <span>快</span>
+                        </div>
+                        <input type="range" min="1" max="10" value="5" class="slider" id="speedSlider">
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <h3 class="control-title"><i class="fas fa-eye"></i> 显示选项</h3>
+                    <div class="btn-group">
+                        <button class="btn active" data-target="sun"><i class="fas fa-sun"></i> 太阳</button>
+                        <button class="btn active" data-target="moon"><i class="fas fa-moon"></i> 月亮</button>
+                        <button class="btn active" data-target="planet"><i class="fas fa-star"></i> 行星</button>
+                        <button class="btn active" data-target="lines"><i class="fas fa-project-diagram"></i> 星官连线</button>
+                        <button class="btn active" id="toggleArmillary"><i class="fas fa-compass"></i> 浑仪</button>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <h3 class="control-title"><i class="fas fa-info-circle"></i> 图例</h3>
+                    <div class="legend">
+                        <div class="legend-item">
+                            <div class="legend-color sun-legend"></div>
+                            <span>太阳</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color moon-legend"></div>
+                            <span>月亮</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color mercury-legend"></div>
+                            <span>水星</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color venus-legend"></div>
+                            <span>金星</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color mars-legend"></div>
+                            <span>火星</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color jupiter-legend"></div>
+                            <span>木星</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color saturn-legend"></div>
+                            <span>土星</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-panel">
+            <h2 class="info-title">中国古代天文学知识</h2>
+            <div class="info-content">
+                <div class="info-card">
+                    <h3 class="card-title"><i class="fas fa-star"></i> 二十八宿</h3>
+                    <p class="card-content">二十八宿是中国古代天文学家为观测日、月、五星运行而划分的二十八个星区，用来说明日、月、五星运行所到的位置。每宿包含若干颗恒星，分为四组，又称为四象：东方青龙、西方白虎、南方朱雀、北方玄武。</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="card-title"><i class="fas fa-vector-square"></i> 北斗七星</h3>
+                    <p class="card-content">北斗七星是北方天空的重要星象，由天枢、天璇、天玑、天权、玉衡、开阳、摇光七颗星组成。古人根据初昏时斗柄所指的方向来决定季节：斗柄指东，天下皆春；斗柄指南，天下皆夏；斗柄指西，天下皆秋；斗柄指北，天下皆冬。</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="card-title"><i class="fas fa-compass"></i> 浑仪</h3>
+                    <p class="card-content">浑仪是中国古代重要的天文观测仪器，由多个同心圆环组成，用于测量天体的赤道坐标和地平坐标。汉代张衡改进浑仪，元代郭守敬创制简仪，使中国天文观测仪器达到巅峰。浑仪由赤道环、子午环、黄道环等多个环组成，可以精确测量天体位置。</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3 class="card-title"><i class="fas fa-book"></i> 天文典籍</h3>
+                    <p class="card-content">《周髀算经》是中国最古老的天文学和数学著作，记载了"盖天说"宇宙观和勾股定理；《甘石星经》是战国时期甘德和石申的著作，记载了数百颗恒星的位置；《授时历》由元代郭守敬编制，是当时世界上最精确的历法之一。</p>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>中国古代天体模拟系统 © 2023 | 本系统展示中国古代天文学成就，向古代天文学家致敬</p>
+            <p>设计灵感源自：汉代浑仪、宋代星图、明代《天工开物》</p>
+        </footer>
+    </div>
+
+    <script>
+        // 交互控制
+        const playBtn = document.getElementById('playBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const speedSlider = document.getElementById('speedSlider');
+        const toggleArmillary = document.getElementById('toggleArmillary');
+        const armillarySphere = document.querySelector('.armillary-sphere');
+        
+        // 获取所有动画元素
+        const animatedElements = document.querySelectorAll(
+            '.big-dipper, .sun, .moon, .planet, .armillary-sphere, .ring'
+        );
+        
+        // 播放动画
+        function playAnimations() {
+            animatedElements.forEach(el => {
+                el.style.animationPlayState = 'running';
+            });
+        }
+        
+        // 暂停动画
+        function pauseAnimations() {
+            animatedElements.forEach(el => {
+                el.style.animationPlayState = 'paused';
+            });
+        }
+        
+        // 重置动画
+        function resetAnimations() {
+            // 移除所有动画
+            animatedElements.forEach(el => {
+                const animation = el.style.animation;
+                el.style.animation = 'none';
+                
+                // 强制重绘
+                void el.offsetWidth;
+                
+                // 重新应用动画
+                el.style.animation = animation;
+                el.style.animationPlayState = 'running';
+            });
+            
+            // 重置速度
+            speedSlider.value = 5;
+            updateAnimationSpeed(5);
+        }
+        
+        // 更新动画速度
+        function updateAnimationSpeed(speedFactor) {
+            // 计算速度倍数 (1-10范围转换为0.5-2.0倍速)
+            const speed = 0.5 + (speedFactor / 10) * 1.5;
+            
+            animatedElements.forEach(el => {
+                // 获取当前动画名称
+                const animationName = getComputedStyle(el).animationName;
+                
+                // 获取当前动画持续时间
+                const originalDuration = {
+                    'rotateDipper': 60,
+                    'orbitSun': 40,
+                    'orbitMoon': 30,
+                    'orbitMercury': 20,
+                    'orbitVenus': 35,
+                    'orbitMars': 50,
+                    'orbitJupiter': 70,
+                    'orbitSaturn': 90,
+                    'rotateArmillary': 60,
+                    'rotateRingX': 40,
+                    'rotateRingY': 50,
+                    'rotateRingZ': 45
+                }[animationName];
+                
+                if (originalDuration) {
+                    // 设置新的动画持续时间
+                    const newDuration = originalDuration / speed;
+                    el.style.animationDuration = `${newDuration}s`;
+                }
+            });
+        }
+        
+        // 模拟控制逻辑
+        playBtn.addEventListener('click', () => {
+            playAnimations();
+            playBtn.classList.add('active');
+            pauseBtn.classList.remove('active');
+        });
+        
+        pauseBtn.addEventListener('click', () => {
+            pauseAnimations();
+            pauseBtn.classList.add('active');
+            playBtn.classList.remove('active');
+        });
+        
+        resetBtn.addEventListener('click', () => {
+            resetAnimations();
+            playBtn.classList.add('active');
+            pauseBtn.classList.remove('active');
+        });
+        
+        // 速度滑块事件
+        speedSlider.addEventListener('input', function() {
+            updateAnimationSpeed(this.value);
+        });
+        
+        // 显示/隐藏浑仪
+        toggleArmillary.addEventListener('click', function() {
+            this.classList.toggle('active');
+            document.querySelector('.instrument').classList.toggle('hidden');
+        });
+        
+        // 显示/隐藏天体
+        const displayButtons = document.querySelectorAll('.controls-panel .btn-group .btn[data-target]');
+        displayButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                this.classList.toggle('active');
+                const target = this.dataset.target;
+                
+                if (target === 'sun') {
+                    document.querySelector('.sun').classList.toggle('hidden', !this.classList.contains('active'));
+                } 
+                else if (target === 'moon') {
+                    document.querySelector('.moon').classList.toggle('hidden', !this.classList.contains('active'));
+                } 
+                else if (target === 'planet') {
+                    document.querySelectorAll('.planet').forEach(planet => {
+                        planet.classList.toggle('hidden', !this.classList.contains('active'));
+                    });
+                } 
+                else if (target === 'lines') {
+                    document.querySelectorAll('.dipper-line').forEach(line => {
+                        line.classList.toggle('hidden', !this.classList.contains('active'));
+                    });
+                }
+            });
+        });
+        
+        // 星座悬停效果
+        const constellations = document.querySelectorAll('.constellation');
+        constellations.forEach(star => {
+            star.addEventListener('mouseenter', () => {
+                star.style.color = '#ffdd99';
+                star.style.textShadow = '0 0 10px #ffdd99';
+            });
+            
+            star.addEventListener('mouseleave', () => {
+                star.style.color = '#b8a76c';
+                star.style.textShadow = '0 0 5px rgba(184, 167, 108, 0.7)';
+            });
+        });
+        
+        // 浑仪交互效果
+        armillarySphere.addEventListener('mouseenter', () => {
+            armillarySphere.style.animationPlayState = 'paused';
+            armillarySphere.style.cursor = 'grab';
+        });
+        
+        armillarySphere.addEventListener('mouseleave', () => {
+            if (playBtn.classList.contains('active')) {
+                armillarySphere.style.animationPlayState = 'running';
+            }
+        });
+        
+        let isDragging = false;
+        let lastX = 0, lastY = 0;
+        let rotationX = 70, rotationZ = 30;
+        
+        armillarySphere.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            lastX = e.clientX;
+            lastY = e.clientY;
+            armillarySphere.style.cursor = 'grabbing';
+            e.preventDefault();
+        });
+        
+        document.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            
+            const deltaX = e.clientX - lastX;
+            const deltaY = e.clientY - lastY;
+            lastX = e.clientX;
+            lastY = e.clientY;
+            
+            rotationZ += deltaX * 0.5;
+            rotationX += deltaY * 0.5;
+            
+            // 限制X轴旋转角度
+            rotationX = Math.max(10, Math.min(rotationX, 170));
+            
+            armillarySphere.style.transform = `rotateX(${rotationX}deg) rotateZ(${rotationZ}deg)`;
+        });
+        
+        document.addEventListener('mouseup', () => {
+            isDragging = false;
+            armillarySphere.style.cursor = playBtn.classList.contains('active') ? 'grab' : 'default';
+        });
+        
+        // 初始隐藏类
+        const style = document.createElement('style');
+        style.innerHTML = `
+            .hidden { display: none !important; }
+            .instrument { transition: opacity 0.5s ease; }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
